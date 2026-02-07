@@ -1,0 +1,714 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Band Selector - Tikuv Nazorati</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        
+        .container {
+            background-color: white;
+            border-radius: 20px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.2);
+            padding: 40px;
+            width: 100%;
+            max-width: 800px;
+            transition: all 0.3s ease;
+        }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 35px;
+        }
+        
+        .header h1 {
+            color: #333;
+            font-size: 2.2rem;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+        }
+        
+        .header h1 i {
+            color: #764ba2;
+        }
+        
+        .header p {
+            color: #666;
+            font-size: 1.05rem;
+        }
+        
+        .nav-buttons {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+        
+        .nav-btn {
+            padding: 12px 24px;
+            background-color: #f8f9fa;
+            color: #333;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            text-decoration: none;
+        }
+        
+        .nav-btn:hover {
+            background-color: #e9ecef;
+            transform: translateY(-2px);
+        }
+        
+        .nav-btn.active {
+            background: linear-gradient(135deg, #764ba2 0%, #667eea 100%);
+            color: white;
+            border-color: #764ba2;
+        }
+        
+        .form-container {
+            display: flex;
+            flex-direction: column;
+            gap: 30px;
+        }
+        
+        .input-group {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        
+        .input-label {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-weight: 600;
+            color: #444;
+            font-size: 1.1rem;
+        }
+        
+        .input-label i {
+            color: #764ba2;
+            font-size: 1.2rem;
+        }
+        
+        .styled-select {
+            position: relative;
+        }
+        
+        .styled-select select {
+            width: 100%;
+            padding: 18px 20px;
+            font-size: 1.1rem;
+            border: 2px solid #e0e0e0;
+            border-radius: 12px;
+            background-color: white;
+            color: #333;
+            appearance: none;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+        }
+        
+        .styled-select select:focus {
+            outline: none;
+            border-color: #764ba2;
+            box-shadow: 0 0 0 3px rgba(118, 75, 162, 0.2);
+        }
+        
+        .styled-select select:hover {
+            border-color: #a78bfa;
+        }
+        
+        .styled-select::after {
+            content: '\f078';
+            font-family: 'Font Awesome 6 Free';
+            font-weight: 900;
+            position: absolute;
+            right: 20px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #764ba2;
+            pointer-events: none;
+            font-size: 1rem;
+        }
+        
+        .styled-input {
+            position: relative;
+        }
+        
+        .styled-input input {
+            width: 100%;
+            padding: 18px 20px;
+            font-size: 1.1rem;
+            border: 2px solid #e0e0e0;
+            border-radius: 12px;
+            background-color: white;
+            color: #333;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+        }
+        
+        .styled-input input:focus {
+            outline: none;
+            border-color: #764ba2;
+            box-shadow: 0 0 0 3px rgba(118, 75, 162, 0.2);
+        }
+        
+        .styled-input input::placeholder {
+            color: #999;
+        }
+        
+        .input-hint {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-top: 8px;
+            font-size: 0.9rem;
+            color: #666;
+        }
+        
+        .input-hint i {
+            color: #764ba2;
+        }
+        
+        .action-buttons {
+            display: flex;
+            gap: 15px;
+            margin-top: 20px;
+            flex-wrap: wrap;
+        }
+        
+        .btn {
+            flex: 1;
+            min-width: 140px;
+            padding: 16px 24px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, #764ba2 0%, #667eea 100%);
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 7px 14px rgba(102, 126, 234, 0.3);
+        }
+        
+        .btn-secondary {
+            background-color: #f8f9fa;
+            color: #333;
+            border: 2px solid #e0e0e0;
+        }
+        
+        .btn-secondary:hover {
+            background-color: #e9ecef;
+            transform: translateY(-3px);
+        }
+        
+        .result-display {
+            margin-top: 35px;
+            padding: 25px;
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            border-radius: 12px;
+            animation: fadeIn 0.5s ease;
+            border-left: 5px solid #764ba2;
+        }
+        
+        .result-header {
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 1.2rem;
+        }
+        
+        .result-content {
+            color: #555;
+            font-size: 1.1rem;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+        
+        .result-item {
+            flex: 1;
+            min-width: 200px;
+            padding: 15px;
+            background-color: white;
+            border-radius: 8px;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.08);
+        }
+        
+        .result-item strong {
+            color: #764ba2;
+            display: block;
+            margin-bottom: 5px;
+            font-size: 1.1rem;
+        }
+        
+        .value-display {
+            font-size: 1.3rem;
+            font-weight: bold;
+            color: #2c3e50;
+        }
+        
+        .status-indicator {
+            display: inline-block;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            margin-left: 10px;
+        }
+        
+        .status-high {
+            background-color: rgba(1, 247, 62, 0.2);
+            color: #01a32a;
+        }
+        
+        .status-medium {
+            background-color: rgba(236, 233, 7, 0.2);
+            color: #b3a901;
+        }
+        
+        .status-low {
+            background-color: rgba(228, 37, 12, 0.2);
+            color: #e4250c;
+        }
+        
+        .footer {
+            margin-top: 40px;
+            text-align: center;
+            color: #777;
+            font-size: 0.9rem;
+            padding-top: 20px;
+            border-top: 1px solid #eee;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        @media (max-width: 768px) {
+            .container {
+                padding: 30px 25px;
+                max-width: 500px;
+            }
+            
+            .header h1 {
+                font-size: 1.8rem;
+            }
+            
+            .action-buttons {
+                flex-direction: column;
+            }
+            
+            .btn {
+                width: 100%;
+            }
+            
+            .result-content {
+                flex-direction: column;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            body {
+                padding: 15px;
+            }
+            
+            .container {
+                padding: 25px 20px;
+                border-radius: 15px;
+            }
+            
+            .header h1 {
+                font-size: 1.6rem;
+                flex-direction: column;
+                gap: 10px;
+            }
+            
+            .input-label {
+                font-size: 1rem;
+            }
+            
+            .styled-select select, 
+            .styled-input input {
+                padding: 16px 18px;
+                font-size: 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1><i class="fas fa-sliders-h"></i> Band Qiymatini Kiriting</h1>
+            <p>Band tanlang va unga mos qiymat kiriting</p>
+        </div>
+        
+        <div class="nav-buttons">
+            <a href="band-selector.html" class="nav-btn active">
+                <i class="fas fa-edit"></i> Band Tahrirlash
+            </a>
+            <a href="chart-view.html" class="nav-btn">
+                <i class="fas fa-chart-bar"></i> Grafik Ko'rish
+            </a>
+        </div>
+        
+        <div class="form-container">
+            <div class="input-group">
+                <div class="input-label">
+                    <i class="fas fa-wave-square"></i>
+                    <span>Bandni Tanlang</span>
+                </div>
+                
+                <div class="styled-select">
+                    <select id="bandSelect">
+                        <option value="" disabled selected>Band tanlang</option>
+                        <option value="1">1-band</option>
+                        <option value="2">2-band</option>
+                        <option value="3">3-band</option>
+                        <option value="4">4-band</option>
+                        <option value="5">5-band</option>
+                        <option value="6">6-band</option>
+                        <option value="7">7-band</option>
+                        <option value="8">8-band</option>
+                        <option value="9">9-band</option>
+                        <option value="10">10-band</option>
+                        <option value="11">11-band</option>
+                        <option value="12">12-band</option>
+                        <option value="13">13-band</option>
+                        <option value="14">14-band</option>
+                    </select>
+                </div>
+                
+                <div class="input-hint">
+                    <i class="fas fa-info-circle"></i>
+                    <span>1-band dan 14-band gacha tanlash mumkin</span>
+                </div>
+            </div>
+            
+            <div class="input-group">
+                <div class="input-label">
+                    <i class="fas fa-calculator"></i>
+                    <span>Qiymat Kiriting</span>
+                </div>
+                
+                <div class="styled-input">
+                    <input type="number" id="valueInput" placeholder="0 dan 10000 gacha qiymat kiriting" min="0" max="10000" step="1">
+                </div>
+                
+                <div class="input-hint">
+                    <i class="fas fa-lightbulb"></i>
+                    <span>0 dan 10000 gacha bo'lgan qiymat kiriting (butun son)</span>
+                </div>
+            </div>
+            
+            <div class="action-buttons">
+                <button class="btn btn-primary" id="submitBtn">
+                    <i class="fas fa-check-circle"></i> Qiymatni Saqlash
+                </button>
+                <button class="btn btn-secondary" id="randomBtn">
+                    <i class="fas fa-random"></i> Tasodifiy Qiymatlar
+                </button>
+                <button class="btn btn-secondary" id="viewChartBtn">
+                    <i class="fas fa-chart-line"></i> Grafikni Ko'rish
+                </button>
+            </div>
+            
+            <div class="result-display" id="resultDisplay">
+                <div class="result-header">
+                    <i class="fas fa-history"></i>
+                    <span>Saqlangan Qiymatlar</span>
+                </div>
+                <div class="result-content" id="savedValues">
+                    <!-- Saved values will appear here -->
+                    <div class="result-item">
+                        <strong>Oxirgi kiritilgan:</strong>
+                        <span class="value-display" id="lastValue">-</span>
+                        <span class="status-indicator" id="lastStatus">-</span>
+                    </div>
+                    <div class="result-item">
+                        <strong>O'rtacha qiymat:</strong>
+                        <span class="value-display" id="averageValue">-</span>
+                        <span class="status-indicator" id="averageStatus">-</span>
+                    </div>
+                    <div class="result-item">
+                        <strong>Jami kiritilgan:</strong>
+                        <span class="value-display" id="totalValues">0</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="footer">
+            <p>Tikuv Jarayonlarini Online Nazorati &copy; 2023 | <a href="chart-view.html" style="color: #764ba2; text-decoration: none;">Grafikni ko'rish</a></p>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // LocalStorage dan ma'lumotlarni olish
+            let savedData = JSON.parse(localStorage.getItem('bandData')) || [];
+            
+            // DOM elementlari
+            const bandSelect = document.getElementById('bandSelect');
+            const valueInput = document.getElementById('valueInput');
+            const submitBtn = document.getElementById('submitBtn');
+            const randomBtn = document.getElementById('randomBtn');
+            const viewChartBtn = document.getElementById('viewChartBtn');
+            const lastValue = document.getElementById('lastValue');
+            const lastStatus = document.getElementById('lastStatus');
+            const averageValue = document.getElementById('averageValue');
+            const averageStatus = document.getElementById('averageStatus');
+            const totalValues = document.getElementById('totalValues');
+            
+            // 0-10000 dan 0-100% ga konvertatsiya
+            function convertToPercentage(value) {
+                return Math.min(100, Math.max(0, Math.round((value / 10000) * 100)));
+            }
+            
+            // Status aniqlash
+            function getStatus(percentage) {
+                if (percentage >= 90) {
+                    return {text: 'Yuqori', class: 'status-high'};
+                } else if (percentage >= 70) {
+                    return {text: "O'rtacha", class: 'status-medium'};
+                } else {
+                    return {text: 'Quyi', class: 'status-low'};
+                }
+            }
+            
+            // Saqlangan qiymatlarni yangilash
+            function updateSavedDisplay() {
+                if (savedData.length === 0) {
+                    lastValue.textContent = '-';
+                    lastStatus.textContent = '-';
+                    lastStatus.className = 'status-indicator';
+                    averageValue.textContent = '-';
+                    averageStatus.textContent = '-';
+                    averageStatus.className = 'status-indicator';
+                    totalValues.textContent = '0';
+                    return;
+                }
+                
+                // Oxirgi qiymat
+                const last = savedData[savedData.length - 1];
+                const lastPercentage = convertToPercentage(last.value);
+                const lastStatusInfo = getStatus(lastPercentage);
+                lastValue.textContent = `${last.value} (${lastPercentage}%)`;
+                lastStatus.textContent = lastStatusInfo.text;
+                lastStatus.className = `status-indicator ${lastStatusInfo.class}`;
+                
+                // O'rtacha qiymat
+                const total = savedData.reduce((sum, item) => sum + convertToPercentage(item.value), 0);
+                const avg = Math.round(total / savedData.length);
+                const avgStatusInfo = getStatus(avg);
+                averageValue.textContent = `${avg}%`;
+                averageStatus.textContent = avgStatusInfo.text;
+                averageStatus.className = `status-indicator ${avgStatusInfo.class}`;
+                
+                // Jami soni
+                totalValues.textContent = savedData.length;
+            }
+            
+            // Ma'lumotni saqlash
+            function saveData(band, value) {
+                const timestamp = new Date().toLocaleTimeString('uz-UZ', { 
+                    hour: '2-digit', 
+                    minute: '2-digit' 
+                });
+                
+                const data = {
+                    band: band,
+                    value: value,
+                    percentage: convertToPercentage(value),
+                    timestamp: timestamp,
+                    date: new Date().toISOString()
+                };
+                
+                savedData.push(data);
+                
+                // Faqat oxirgi 50 ta ma'lumotni saqlash
+                if (savedData.length > 50) {
+                    savedData = savedData.slice(-50);
+                }
+                
+                localStorage.setItem('bandData', JSON.stringify(savedData));
+                updateSavedDisplay();
+                
+                // Notification
+                showNotification(`${band} uchun ${value} qiymati saqlandi!`);
+            }
+            
+            // Notification ko'rsatish
+            function showNotification(message) {
+                // Notification yaratish
+                const notification = document.createElement('div');
+                notification.textContent = message;
+                notification.style.cssText = `
+                    position: fixed;
+                    top: 20px;
+                    right: 20px;
+                    background: linear-gradient(135deg, #764ba2 0%, #667eea 100%);
+                    color: white;
+                    padding: 15px 25px;
+                    border-radius: 10px;
+                    box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+                    z-index: 1000;
+                    animation: slideIn 0.3s ease;
+                `;
+                
+                document.body.appendChild(notification);
+                
+                // 3 sekunddan keyin o'chirish
+                setTimeout(() => {
+                    notification.style.animation = 'slideOut 0.3s ease';
+                    setTimeout(() => {
+                        document.body.removeChild(notification);
+                    }, 300);
+                }, 3000);
+            }
+            
+            // Submit tugmasi
+            submitBtn.addEventListener('click', function() {
+                const bandIndex = parseInt(bandSelect.value);
+                const value = parseInt(valueInput.value);
+                
+                if (isNaN(bandIndex) || bandIndex < 1 || bandIndex > 14) {
+                    alert('Iltimos, bandni tanlang!');
+                    bandSelect.focus();
+                    return;
+                }
+                
+                if (isNaN(value) || value < 0 || value > 10000) {
+                    alert('Iltimos, 0 dan 10000 gacha bo\'lgan qiymat kiriting!');
+                    valueInput.focus();
+                    return;
+                }
+                
+                const bandName = `${bandIndex}-band`;
+                saveData(bandName, value);
+                
+                // Formani tozalash
+                bandSelect.selectedIndex = 0;
+                valueInput.value = '';
+                
+                // Tugma animatsiyasi
+                const originalHTML = this.innerHTML;
+                this.innerHTML = '<i class="fas fa-check"></i> Saqlandi!';
+                this.style.background = 'linear-gradient(135deg, #27ae60 0%, #2ecc71 100%)';
+                
+                setTimeout(() => {
+                    this.innerHTML = originalHTML;
+                    this.style.background = 'linear-gradient(135deg, #764ba2 0%, #667eea 100%)';
+                }, 1500);
+            });
+            
+            // Tasodifiy qiymatlar tugmasi
+            randomBtn.addEventListener('click', function() {
+                // Tasodifiy band tanlash
+                const randomBand = Math.floor(Math.random() * 14) + 1;
+                bandSelect.value = randomBand;
+                
+                // Tasodifiy qiymat
+                const randomValue = Math.floor(Math.random() * 10001);
+                valueInput.value = randomValue;
+                
+                // Tugma animatsiyasi
+                const originalHTML = this.innerHTML;
+                this.innerHTML = '<i class="fas fa-dice"></i> Tasodifiy';
+                
+                setTimeout(() => {
+                    this.innerHTML = originalHTML;
+                }, 1000);
+                
+                // Avtomatik saqlash
+                setTimeout(() => {
+                    submitBtn.click();
+                }, 500);
+            });
+            
+            // Grafikni ko'rish tugmasi
+            viewChartBtn.addEventListener('click', function() {
+                window.location.href = 'chart-view.html';
+            });
+            
+            // Klaviatura shortcutlari
+            document.addEventListener('keydown', function(e) {
+                // Ctrl+Enter - saqlash
+                if (e.ctrlKey && e.key === 'Enter') {
+                    submitBtn.click();
+                }
+                
+                // Ctrl+R - tasodifiy
+                if (e.ctrlKey && e.key === 'r') {
+                    randomBtn.click();
+                }
+                
+                // Ctrl+G - grafik
+                if (e.ctrlKey && e.key === 'g') {
+                    window.location.href = 'chart-view.html';
+                }
+            });
+            
+            // CSS animatsiyalari qo'shish
+            const style = document.createElement('style');
+            style.textContent = `
+                @keyframes slideIn {
+                    from { transform: translateX(100%); opacity: 0; }
+                    to { transform: translateX(0); opacity: 1; }
+                }
+                
+                @keyframes slideOut {
+                    from { transform: translateX(0); opacity: 1; }
+                    to { transform: translateX(100%); opacity: 0; }
+                }
+            `;
+            document.head.appendChild(style);
+            
+            // Dastlabki yuklash
+            updateSavedDisplay();
+        });
+    </script>
+</body>
+</html>

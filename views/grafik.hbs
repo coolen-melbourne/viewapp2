@@ -1,0 +1,780 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Grafik Ko'rish - Tikuv Nazorati</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background-color: #f5f7fa;
+            color: #333;
+            line-height: 1.6;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background-color: white;
+            border-radius: 12px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.08);
+            overflow: hidden;
+        }
+        
+        header {
+            background: linear-gradient(135deg, #2c3e50, #4a6491);
+            color: white;
+            padding: 25px 30px;
+            border-bottom: 5px solid #f1c40f;
+        }
+        
+        h1 {
+            font-size: 2.4rem;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        h1 i {
+            color: #f1c40f;
+        }
+        
+        .subtitle {
+            font-size: 1.1rem;
+            opacity: 0.9;
+            font-weight: 300;
+        }
+        
+        .nav-buttons {
+            display: flex;
+            gap: 15px;
+            margin: 20px 30px 0;
+        }
+        
+        .nav-btn {
+            padding: 12px 24px;
+            background-color: #f8f9fa;
+            color: #333;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            text-decoration: none;
+        }
+        
+        .nav-btn:hover {
+            background-color: #e9ecef;
+            transform: translateY(-2px);
+        }
+        
+        .nav-btn.active {
+            background: linear-gradient(135deg, #764ba2 0%, #667eea 100%);
+            color: white;
+            border-color: #764ba2;
+        }
+        
+        .legend {
+            background-color: #f8f9fa;
+            padding: 20px 30px;
+            border-bottom: 1px solid #eaeaea;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+        
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.95rem;
+        }
+        
+        .legend-color {
+            width: 20px;
+            height: 20px;
+            border-radius: 3px;
+        }
+        
+        .legend-red {
+            background-color: #e4250c;
+            border: 1px solid #e4250c;
+        }
+        
+        .legend-yellow {
+            background-color: #ece907;
+            border: 1px solid #d3d01e;
+        }
+        
+        .legend-green {
+            background-color: #01f73e;
+            border: 1px solid #01f73e;
+        }
+        
+        .content {
+            padding: 30px;
+            overflow-x: auto;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 1200px;
+        }
+        
+        thead {
+            background-color: #2c3e50;
+            color: white;
+        }
+        
+        th {
+            padding: 18px 12px;
+            text-align: center;
+            font-weight: 600;
+            border-right: 1px solid #3a506b;
+            position: relative;
+            min-width: 80px;
+        }
+        
+        th:last-child {
+            border-right: none;
+        }
+        
+        th i {
+            margin-right: 8px;
+            color: #f1c40f;
+        }
+        
+        .time-column {
+            background-color: #34495e;
+            color: white;
+            font-weight: 600;
+            padding: 18px 20px;
+            text-align: right;
+            width: 100px;
+            min-width: 100px;
+            border-right: 1px solid #3a506b;
+            position: relative;
+        }
+        
+        .time-column i {
+            margin-right: 10px;
+            color: #ecf0f1;
+        }
+        
+        .time-cell-green {
+            background-color: rgba(1, 247, 62, 0.2);
+            border-left: 4px solid #01f73e;
+        }
+        
+        .time-cell-yellow {
+            background-color: rgba(236, 233, 7, 0.2);
+            border-left: 4px solid #ece907;
+        }
+        
+        .time-cell-red {
+            background-color: rgba(228, 37, 12, 0.2);
+            border-left: 4px solid #e4250c;
+        }
+        
+        tbody tr {
+            border-bottom: 1px solid #eaeaea;
+            transition: background-color 0.2s;
+        }
+        
+        tbody tr:hover {
+            background-color: #f8f9fa;
+        }
+        
+        td {
+            padding: 18px 12px;
+            text-align: center;
+            border-right: 1px solid #eaeaea;
+            min-width: 80px;
+        }
+        
+        td:last-child {
+            border-right: none;
+        }
+        
+        .band-cell {
+            height: 60px;
+            position: relative;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .band-cell:hover {
+            transform: scale(1.05);
+            box-shadow: 0 3px 8px rgba(0, 0, 0, 0.1);
+            z-index: 2;
+        }
+        
+        .band-value {
+            font-weight: 600;
+            font-size: 1rem;
+            color: #2c3e50;
+            position: relative;
+            z-index: 1;
+        }
+        
+        .band-bar {
+            position: absolute;
+            bottom: 0;
+            left: 10%;
+            width: 80%;
+            height: 0;
+            border-radius: 4px 4px 0 0;
+            transition: height 0.5s ease;
+        }
+        
+        .highlighted {
+            background-color: rgba(241, 196, 15, 0.1);
+            border: 2px dashed #f1c40f;
+        }
+        
+        .yellow-line {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background-color: #f1c40f;
+            z-index: 1;
+        }
+        
+        .chart-controls {
+            padding: 20px 30px;
+            background-color: #f8f9fa;
+            border-top: 1px solid #eaeaea;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+        
+        .time-filter {
+            flex: 1;
+            min-width: 300px;
+        }
+        
+        .filter-label {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #2c3e50;
+        }
+        
+        .filter-container {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        input[type="range"] {
+            flex: 1;
+            height: 8px;
+            border-radius: 4px;
+            background: #dfe6e9;
+            outline: none;
+        }
+        
+        .time-display {
+            font-weight: 600;
+            color: #2c3e50;
+            min-width: 80px;
+        }
+        
+        .btn {
+            padding: 12px 24px;
+            background-color: #3498db;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .btn:hover {
+            background-color: #2980b9;
+            transform: translateY(-2px);
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, #764ba2 0%, #667eea 100%);
+        }
+        
+        .btn-secondary {
+            background-color: #95a5a6;
+        }
+        
+        .btn-secondary:hover {
+            background-color: #7f8c8d;
+        }
+        
+        .stats-panel {
+            padding: 20px 30px;
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            border-top: 1px solid #eaeaea;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 30px;
+        }
+        
+        .stat-item {
+            flex: 1;
+            min-width: 200px;
+            padding: 20px;
+            background-color: white;
+            border-radius: 10px;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.08);
+        }
+        
+        .stat-header {
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 1.1rem;
+        }
+        
+        .stat-value {
+            font-size: 2rem;
+            font-weight: bold;
+            color: #2c3e50;
+            margin-bottom: 5px;
+        }
+        
+        .stat-label {
+            color: #666;
+            font-size: 0.9rem;
+        }
+        
+        .footer {
+            text-align: center;
+            padding: 20px;
+            color: #7f8c8d;
+            font-size: 0.9rem;
+            border-top: 1px solid #eaeaea;
+            margin-top: 20px;
+        }
+        
+        @media (max-width: 768px) {
+            .container {
+                border-radius: 8px;
+            }
+            
+            header {
+                padding: 20px;
+            }
+            
+            h1 {
+                font-size: 1.8rem;
+            }
+            
+            .content {
+                padding: 15px;
+            }
+            
+            .chart-controls {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            
+            .time-filter {
+                min-width: 100%;
+            }
+            
+            .stats-panel {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1><i class="fas fa-chart-bar"></i> Tikuv Jarayonlarini Online Nazorati</h1>
+            <p class="subtitle">Eslatma: Har bir banddagi qiymatlar 0 dan 100 gacha bo'lgan ishlash darajasini ifodalaydi.</p>
+        </header>
+        
+        <div class="nav-buttons">
+            <a href="band-selector.html" class="nav-btn">
+                <i class="fas fa-edit"></i> Band Tahrirlash
+            </a>
+            <a href="chart-view.html" class="nav-btn active">
+                <i class="fas fa-chart-bar"></i> Grafik Ko'rish
+            </a>
+        </div>
+        
+        <div class="legend">
+            <div class="legend-item">
+                <div class="legend-color legend-green"></div>
+                <span>Yuqori daraja (90-100%)</span>
+            </div>
+            <div class="legend-item">
+                <div class="legend-color legend-yellow"></div>
+                <span>O'rtacha daraja (70-89%)</span>
+            </div>
+            <div class="legend-item">
+                <div class="legend-color legend-red"></div>
+                <span>Quyi daraja (0-69%)</span>
+            </div>
+        </div>
+        
+        <div class="content">
+            <table id="bandTable">
+                <thead>
+                    <tr>
+                        <th class="time-column"><i class="fas fa-clock"></i> Vaqt</th>
+                        <th><i class="fas fa-wave-square"></i> 1-band</th>
+                        <th><i class="fas fa-wave-square"></i> 2-band</th>
+                        <th><i class="fas fa-wave-square"></i> 3-band</th>
+                        <th><i class="fas fa-wave-square"></i> 4-band</th>
+                        <th><i class="fas fa-wave-square"></i> 5-band</th>
+                        <th><i class="fas fa-wave-square"></i> 6-band</th>
+                        <th><i class="fas fa-wave-square"></i> 7-band</th>
+                        <th><i class="fas fa-wave-square"></i> 8-band</th>
+                        <th><i class="fas fa-wave-square"></i> 9-band</th>
+                        <th><i class="fas fa-wave-square"></i> 10-band</th>
+                        <th><i class="fas fa-wave-square"></i> 11-band</th>
+                        <th><i class="fas fa-wave-square"></i> 12-band</th>
+                        <th><i class="fas fa-wave-square"></i> 13-band</th>
+                        <th><i class="fas fa-wave-square"></i> 14-band</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <!-- Table rows will be generated by JavaScript -->
+                </tbody>
+            </table>
+        </div>
+        
+        <div class="stats-panel">
+            <div class="stat-item">
+                <div class="stat-header">
+                    <i class="fas fa-chart-line"></i>
+                    <span>O'rtacha Daraja</span>
+                </div>
+                <div class="stat-value" id="avgPercentage">0%</div>
+                <div class="stat-label">Barcha bandlar bo'yicha</div>
+            </div>
+            
+            <div class="stat-item">
+                <div class="stat-header">
+                    <i class="fas fa-arrow-up"></i>
+                    <span>Eng Yuqori Band</span>
+                </div>
+                <div class="stat-value" id="highestBand">-</div>
+                <div class="stat-label" id="highestValue">-</div>
+            </div>
+            
+            <div class="stat-item">
+                <div class="stat-header">
+                    <i class="fas fa-arrow-down"></i>
+                    <span>Eng Quyi Band</span>
+                </div>
+                <div class="stat-value" id="lowestBand">-</div>
+                <div class="stat-label" id="lowestValue">-</div>
+            </div>
+            
+            <div class="stat-item">
+                <div class="stat-header">
+                    <i class="fas fa-history"></i>
+                    <span>Yangilangan</span>
+                </div>
+                <div class="stat-value" id="lastUpdate">-</div>
+                <div class="stat-label">Oxirgi yangilanish vaqti</div>
+            </div>
+        </div>
+        
+        <div class="chart-controls">
+            <div class="time-filter">
+                <div class="filter-label">
+                    <span>Vaqt Oralig'i</span>
+                    <span id="timeRange">So'nggi 10 soat</span>
+                </div>
+                <div class="filter-container">
+                    <i class="fas fa-chevron-left"></i>
+                    <input type="range" id="timeSlider" min="5" max="24" value="10" step="1">
+                    <i class="fas fa-chevron-right"></i>
+                    <div class="time-display" id="sliderValue">10 soat</div>
+                </div>
+            </div>
+            
+            <div class="button-group">
+                <button class="btn btn-primary" id="refreshBtn">
+                    <i class="fas fa-sync-alt"></i> Yangilash
+                </button>
+                <button class="btn btn-secondary" id="editDataBtn">
+                    <i class="fas fa-edit"></i> Ma'lumot Tahrirlash
+                </button>
+            </div>
+        </div>
+        
+        <div class="footer">
+            <p>Tikuv Jarayonlarini Online Nazorati &copy; 2023 | <a href="band-selector.html" style="color: #764ba2; text-decoration: none;">Band tahrirlash sahifasiga qaytish</a></p>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Vaqtlar ro'yxati (so'nggi 24 soat)
+            const generateTimes = (hours = 10) => {
+                const times = [];
+                const now = new Date();
+                
+                for (let i = hours; i >= 0; i--) {
+                    const time = new Date(now);
+                    time.setHours(time.getHours() - i);
+                    const hour = time.getHours().toString().padStart(2, '0');
+                    const minute = time.getMinutes().toString().padStart(2, '0');
+                    times.push(`${hour}:${minute}`);
+                }
+                
+                return times;
+            };
+            
+            // Bandlar ro'yxati
+            const bands = ['1-band', '2-band', '3-band', '4-band', '5-band', '6-band', '7-band', '8-band', '9-band', '10-band', '11-band', '12-band', '13-band', '14-band'];
+            
+            // DOM elementlari
+            const tableBody = document.querySelector('#bandTable tbody');
+            const timeSlider = document.getElementById('timeSlider');
+            const sliderValue = document.getElementById('sliderValue');
+            const timeRange = document.getElementById('timeRange');
+            const refreshBtn = document.getElementById('refreshBtn');
+            const editDataBtn = document.getElementById('editDataBtn');
+            const avgPercentage = document.getElementById('avgPercentage');
+            const highestBand = document.getElementById('highestBand');
+            const highestValue = document.getElementById('highestValue');
+            const lowestBand = document.getElementById('lowestBand');
+            const lowestValue = document.getElementById('lowestValue');
+            const lastUpdate = document.getElementById('lastUpdate');
+            
+            // LocalStorage dan ma'lumotlarni olish
+            function getSavedData() {
+                return JSON.parse(localStorage.getItem('bandData')) || [];
+            }
+            
+            // Rang aniqlash (0-100% oralig'ida)
+            function getColorForPercentage(percentage) {
+                if (percentage >= 90) return '#01f73e'; // Yashil
+                if (percentage >= 70) return '#ece907'; // Sariq
+                return '#e4250c'; // Qizil
+            }
+            
+            // Vaqt katagi klassini aniqlash
+            function getTimeCellClass(timeData) {
+                if (!timeData || Object.keys(timeData).length === 0) return '';
+                
+                const values = Object.values(timeData);
+                const avg = values.reduce((a, b) => a + b, 0) / values.length;
+                
+                if (avg >= 90) return 'time-cell-green';
+                if (avg >= 70) return 'time-cell-yellow';
+                return 'time-cell-red';
+            }
+            
+            // Jadvalni yaratish
+            function generateTable(hours = 10) {
+                const savedData = getSavedData();
+                const times = generateTimes(hours);
+                
+                // Har bir vaqt uchun band ma'lumotlarini tayyorlash
+                const timeData = {};
+                times.forEach(time => {
+                    timeData[time] = {};
+                    bands.forEach(band => {
+                        // Tasodifiy qiymat (agar saqlangan ma'lumot bo'lmasa)
+                        timeData[time][band] = Math.floor(Math.random() * 101);
+                    });
+                });
+                
+                // Saqlangan ma'lumotlarni qo'shish
+                savedData.forEach(item => {
+                    const time = item.timestamp;
+                    const band = item.band;
+                    const percentage = item.percentage;
+                    
+                    if (timeData[time] && timeData[time][band] !== undefined) {
+                        timeData[time][band] = percentage;
+                    }
+                });
+                
+                // Jadval tana qismini yaratish
+                tableBody.innerHTML = '';
+                
+                times.forEach(time => {
+                    const row = document.createElement('tr');
+                    row.dataset.time = time;
+                    
+                    // Vaqt katagi
+                    const timeCell = document.createElement('td');
+                    timeCell.className = `time-column ${getTimeCellClass(timeData[time])}`;
+                    timeCell.innerHTML = `<i class="fas fa-clock"></i> ${time}`;
+                    row.appendChild(timeCell);
+                    
+                    // Band kataklari
+                    bands.forEach(band => {
+                        const cell = document.createElement('td');
+                        cell.className = 'band-cell';
+                        
+                        const percentage = timeData[time][band];
+                        const barColor = getColorForPercentage(percentage);
+                        
+                        cell.innerHTML = `
+                            <div class="band-value">${percentage}%</div>
+                            <div class="band-bar" style="height: ${percentage}%; background-color: ${barColor};"></div>
+                        `;
+                        
+                        cell.title = `Vaqt: ${time}, ${band}: ${percentage}%`;
+                        cell.dataset.time = time;
+                        cell.dataset.band = band;
+                        cell.dataset.value = percentage;
+                        
+                        row.appendChild(cell);
+                    });
+                    
+                    tableBody.appendChild(row);
+                });
+                
+                // Yuqori sariq chiziq qo'shish
+                const firstRow = tableBody.querySelector('tr');
+                if (firstRow) {
+                    const yellowLine = document.createElement('div');
+                    yellowLine.className = 'yellow-line';
+                    firstRow.querySelector('.time-column').appendChild(yellowLine);
+                }
+                
+                // Statistikani yangilash
+                updateStatistics(timeData, times);
+                
+                // Yangilangan vaqtni ko'rsatish
+                lastUpdate.textContent = new Date().toLocaleTimeString('uz-UZ');
+            }
+            
+            // Statistikani yangilash
+            function updateStatistics(timeData, times) {
+                if (!times || times.length === 0) return;
+                
+                const currentTime = times[times.length - 1]; // Eng oxirgi vaqt
+                const currentData = timeData[currentTime];
+                
+                if (!currentData) return;
+                
+                // O'rtacha qiymat
+                const values = Object.values(currentData);
+                const avg = values.reduce((a, b) => a + b, 0) / values.length;
+                avgPercentage.textContent = `${avg.toFixed(1)}%`;
+                
+                // Eng yuqori band
+                let maxValue = -1;
+                let maxBand = '';
+                bands.forEach(band => {
+                    if (currentData[band] > maxValue) {
+                        maxValue = currentData[band];
+                        maxBand = band;
+                    }
+                });
+                highestBand.textContent = maxBand;
+                highestValue.textContent = `${maxValue}%`;
+                
+                // Eng quyi band
+                let minValue = 101;
+                let minBand = '';
+                bands.forEach(band => {
+                    if (currentData[band] < minValue) {
+                        minValue = currentData[band];
+                        minBand = band;
+                    }
+                });
+                lowestBand.textContent = minBand;
+                lowestValue.textContent = `${minValue}%`;
+            }
+            
+            // Vaqt slayderi
+            timeSlider.addEventListener('input', function() {
+                const hours = parseInt(this.value);
+                sliderValue.textContent = `${hours} soat`;
+                timeRange.textContent = hours === 24 ? "So'nggi 24 soat" : `So'nggi ${hours} soat`;
+                generateTable(hours);
+            });
+            
+            // Yangilash tugmasi
+            refreshBtn.addEventListener('click', function() {
+                const hours = parseInt(timeSlider.value);
+                generateTable(hours);
+                
+                // Tugma animatsiyasi
+                const originalHTML = this.innerHTML;
+                this.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Yangilanmoqda...';
+                
+                setTimeout(() => {
+                    this.innerHTML = originalHTML;
+                }, 1000);
+            });
+            
+            // Tahrirlash tugmasi
+            editDataBtn.addEventListener('click', function() {
+                window.location.href = 'band-selector.html';
+            });
+            
+            // Katakni bosish (band tahrirlash uchun)
+            tableBody.addEventListener('click', function(e) {
+                const cell = e.target.closest('.band-cell');
+                if (cell) {
+                    const time = cell.dataset.time;
+                    const band = cell.dataset.band;
+                    const value = cell.dataset.value;
+                    
+                    alert(`Vaqt: ${time}\nBand: ${band}\nQiymat: ${value}%`);
+                }
+            });
+            
+            // Klaviatura shortcutlari
+            document.addEventListener('keydown', function(e) {
+                // Ctrl+R - yangilash
+                if (e.ctrlKey && e.key === 'r') {
+                    e.preventDefault();
+                    refreshBtn.click();
+                }
+                
+                // Ctrl+E - tahrirlash
+                if (e.ctrlKey && e.key === 'e') {
+                    window.location.href = 'band-selector.html';
+                }
+            });
+            
+            // Avtomatik yangilash (har 30 soniyada)
+            setInterval(() => {
+                const hours = parseInt(timeSlider.value);
+                generateTable(hours);
+            }, 30000);
+            
+            // Dastlabki yuklash
+            generateTable(10);
+        });
+    </script>
+</body>
+</html>
